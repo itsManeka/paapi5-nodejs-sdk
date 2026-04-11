@@ -8,6 +8,18 @@ Fork mantido do SDK oficial da Amazon Product Advertising API 5.0.
 - Node.js
 - Publicado no npm como `@itsmaneka/paapi5-nodejs-sdk`
 
+## Arquitetura
+
+Estrutura gerada por Swagger/OpenAPI da Amazon. Nao refatorar.
+
+```
+src/
+  api/           DefaultApi.js — chamadas HTTP
+  model/         Classes de request/response (SearchItemsRequest, GetItemsResponse, etc.)
+  index.js       Export principal
+index.d.ts       Types TypeScript (mantido manualmente)
+```
+
 ## O que este fork adiciona
 
 - Suporte a `OffersV2` (ausente no SDK oficial)
