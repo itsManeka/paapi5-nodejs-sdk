@@ -51,6 +51,10 @@
 		"sample:variations": "node sampleGetVariationsApi.js",
 		"lint": "echo 'Running basic code checks...' && node -e \"const fs = require('fs'); const files = fs.readdirSync('.').filter(f => f.startsWith('sample') && f.endsWith('.js')); files.forEach(f => { const content = fs.readFileSync(f, 'utf8'); if (content.includes('AKIA') && !content.includes('process.env')) throw new Error('Security issue in ' + f); }); console.log('✅ Code checks passed');\""
 	},
+	"overrides": {
+		"diff": "^9.0.0",
+		"serialize-javascript": "^7.0.5"
+	},
 	"files": [
 		"src/",
 		"index.d.ts",
