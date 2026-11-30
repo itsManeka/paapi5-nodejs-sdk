@@ -25,7 +25,8 @@
 	"devDependencies": {
 		"expect.js": "~0.3.1",
 		"mocha": "^11.7.4",
-		"sinon": "1.17.3"
+		"sinon": "1.17.3",
+		"typescript": "^5.9.3"
 	},
 	"keywords": [
 		"amazon",
@@ -37,9 +38,11 @@
 		"typescript"
 	],
 	"scripts": {
-		"test": "npm run test:basic && npm run test:typescript",
+		"test": "npm run test:basic && npm run test:unit && npm run test:typescript",
+		"test:unit": "mocha test/api-surface.test.js",
+		"typecheck": "tsc test/types-consumer.ts --noEmit --strict --skipLibCheck --esModuleInterop --module commonjs",
 		"test:basic": "node -e \"console.log('Testing SDK loading...'); const sdk = require('./src/index.js'); if (!sdk.ApiClient || !sdk.DefaultApi || !sdk.OffersV2) throw new Error('SDK components missing'); console.log('✅ SDK tests passed');\"",
-		"test:typescript": "node -e \"console.log('Testing TypeScript definitions...'); const fs = require('fs'); if (!fs.existsSync('index.d.ts')) { console.log('❌ TypeScript definitions missing'); process.exit(1); } try { require('child_process').execSync('tsc index.d.ts --noEmit --strict --skipLibCheck', {stdio: 'inherit'}); console.log('✅ TypeScript definitions valid'); } catch(e) { console.log('⚠️ TypeScript not available or definitions invalid, skipping TS tests'); }\"",
+		"test:typescript": "npm run typecheck",
 		"audit:security": "npm audit --audit-level moderate",
 		"release:patch": "node -e \"if (process.platform === 'win32') { require('child_process').exec('powershell -File scripts/release.ps1 patch'); } else { require('child_process').exec('bash scripts/release.sh patch'); }\"",
 		"release:minor": "node -e \"if (process.platform === 'win32') { require('child_process').exec('powershell -File scripts/release.ps1 minor'); } else { require('child_process').exec('bash scripts/release.sh minor'); }\"",
