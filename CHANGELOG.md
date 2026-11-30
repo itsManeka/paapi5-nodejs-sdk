@@ -13,12 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.2.8] - 2026-11-30
 ### 🔒 Security
 - **Transitive Dependencies**: Updated transitive dependencies flagged by `npm audit`, including `form-data`, `js-yaml`, `brace-expansion`, `serialize-javascript` and `qs`
-	- `npm audit --audit-level=high` now reports no vulnerabilities
+	- `npm audit --audit-level=high` now reports no vulnerabilities; consumers resolve `form-data` 2.5.6 and `qs` 6.17.1 through `superagent`
+	- Three moderate advisories remain in development-only dependencies (`glob`/`minimatch` via `mocha`); the runtime tree (`npm audit --omit=dev`) is clean
 
 ### 🔄 Changed
 - **CI Pipeline**: The GitHub Actions workflow now runs on pull requests and on pushes, using Node.js 20 and 22
 - **NPM Publishing**: Publishing to npm runs only on pushes to `master`/`main`, after the CI passes, using Node.js 22
 - **Single Publish Run**: Merging a pull request no longer triggers the publish job twice
+- **Workflow Permissions**: The workflow token is read-only by default; only the publish job can push the release tag
 
 ### 🆕 Added
 - **TypeScript Check**: New `typecheck` script that compiles a TypeScript consumer against `index.d.ts`
