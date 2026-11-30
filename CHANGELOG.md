@@ -7,8 +7,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-<!--LATEST=1.2.7-->
+<!--LATEST=1.2.8-->
 <!--ENTRYINSERT-->
+
+## [1.2.8] - 2026-11-30
+### 🔒 Security
+- **Transitive Dependencies**: Updated transitive dependencies flagged by `npm audit`, including `form-data`, `js-yaml`, `brace-expansion`, `serialize-javascript` and `qs`
+	- `npm audit --audit-level=high` now reports no vulnerabilities
+
+### 🔄 Changed
+- **CI Pipeline**: The GitHub Actions workflow now runs on pull requests and on pushes, using Node.js 20 and 22
+- **NPM Publishing**: Publishing to npm runs only on pushes to `master`/`main`, after the CI passes, using Node.js 22
+- **Single Publish Run**: Merging a pull request no longer triggers the publish job twice
+
+### 🆕 Added
+- **TypeScript Check**: New `typecheck` script that compiles a TypeScript consumer against `index.d.ts`
+- **Public API Tests**: New mocha test covering the public API surface; `npm test` now runs it together with the `typecheck` script
+
+### 📋 Notes
+- The public API is unchanged. No changes to the `engines` field.
 
 ## [1.2.7] - 2024-06-21
 ### 🛠️ Fixed
