@@ -33,6 +33,9 @@ jobs:
     - name: Run tests
       run: npm test
 
+    - name: Run script tests
+      run: npm run test:scripts
+
     - name: Audit dependencies
       run: npm audit --audit-level=high
 
