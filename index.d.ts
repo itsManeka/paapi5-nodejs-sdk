@@ -471,5 +471,4 @@ declare module '@itsmaneka/paapi5-nodejs-sdk' {
 	export const SearchItemsRequest: { new(): SearchItemsRequestClass };
 	export const GetBrowseNodesRequest: { new(): GetBrowseNodesRequestClass };
 	export const GetVariationsRequest: { new(): GetVariationsRequestClass };
-
 }
