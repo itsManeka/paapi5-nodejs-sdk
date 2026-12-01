@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Single Publish Run**: Merging a pull request no longer triggers the publish job twice
 - **Workflow Permissions**: The workflow token is read-only by default; only the publish job can push the release tag
 
+### 🛠️ Fixed
+- **Type Definitions**: fixed the `index.d.ts` errors that blocked strict type checking without `skipLibCheck`. The request constructors (`SearchItemsRequest`, `GetItemsRequest`, `GetBrowseNodesRequest`, `GetVariationsRequest`) now return typed instances instead of untyped values, so code that assigns fields outside the documented request shape may need adjusting
+
 ### 🆕 Added
 - **TypeScript Check**: New `typecheck` script that compiles a TypeScript consumer against `index.d.ts`
 - **Public API Tests**: New mocha test covering the public API surface; `npm test` now runs it together with the `typecheck` script
