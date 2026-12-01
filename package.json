@@ -43,7 +43,7 @@
 		"typecheck": "tsc test/types-consumer.ts --noEmit --strict --skipLibCheck --esModuleInterop --module commonjs",
 		"test:basic": "node -e \"console.log('Testing SDK loading...'); const sdk = require('./src/index.js'); if (!sdk.ApiClient || !sdk.DefaultApi || !sdk.OffersV2) throw new Error('SDK components missing'); console.log('✅ SDK tests passed');\"",
 		"test:typescript": "npm run typecheck",
-		"test:scripts": "node --test scripts/check-action-updates.test.mjs",
+		"test:scripts": "node --test \"scripts/**/*.test.mjs\"",
 		"audit:security": "npm audit --audit-level moderate",
 		"release:patch": "node -e \"if (process.platform === 'win32') { require('child_process').exec('powershell -File scripts/release.ps1 patch'); } else { require('child_process').exec('bash scripts/release.sh patch'); }\"",
 		"release:minor": "node -e \"if (process.platform === 'win32') { require('child_process').exec('powershell -File scripts/release.ps1 minor'); } else { require('child_process').exec('bash scripts/release.sh minor'); }\"",
