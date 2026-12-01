@@ -40,7 +40,7 @@
 	"scripts": {
 		"test": "npm run test:basic && npm run test:unit && npm run test:typescript",
 		"test:unit": "mocha test/api-surface.test.js",
-		"typecheck": "tsc test/types-consumer.ts --noEmit --strict --skipLibCheck --esModuleInterop --module commonjs",
+		"typecheck": "tsc index.d.ts --noEmit --strict && tsc test/types-consumer.ts --noEmit --strict --skipLibCheck --esModuleInterop --module commonjs",
 		"test:basic": "node -e \"console.log('Testing SDK loading...'); const sdk = require('./src/index.js'); if (!sdk.ApiClient || !sdk.DefaultApi || !sdk.OffersV2) throw new Error('SDK components missing'); console.log('✅ SDK tests passed');\"",
 		"test:typescript": "npm run typecheck",
 		"test:scripts": "node --test \"scripts/**/*.test.mjs\"",

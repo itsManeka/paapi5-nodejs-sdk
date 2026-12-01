@@ -7,6 +7,7 @@ import type {
   OffersV2,
   SearchItemsResponse,
 } from '@itsmaneka/paapi5-nodejs-sdk';
+import { ApiClient, DefaultApi, GetItemsRequest } from '@itsmaneka/paapi5-nodejs-sdk';
 
 const config: ApiClientConfig = { accessKey: 'a', secretKey: 'b', host: 'h', region: 'r' };
 
@@ -18,10 +19,15 @@ const request = new ProductAdvertisingAPIv1.SearchItemsRequest();
 request.PartnerTag = 'tag-20';
 request.Keywords = 'manga';
 
+const namedClient = new ApiClient(config);
+const namedApi = new DefaultApi(namedClient);
+const getRequest = new GetItemsRequest();
+getRequest.ItemIds = ['B000000000'];
+
 const offers: OffersV2 = { Listings: [] };
 
 function onResponse(response: SearchItemsResponse): void {
   void response;
 }
 
-export { defaultClient, api, request, offers, onResponse };
+export { defaultClient, api, request, offers, onResponse, namedClient, namedApi, getRequest };

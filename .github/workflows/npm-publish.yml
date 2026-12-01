@@ -44,8 +44,10 @@ jobs:
     needs: ci
     if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    environment: npm-publish
     permissions:
       contents: write
+      id-token: write
 
     steps:
     - name: Checkout code
@@ -84,7 +86,7 @@ jobs:
         echo "Publishing to NPM..."
         echo "Package: $(node -p 'require("./package.json").name')"
         echo "Version: $(node -p 'require("./package.json").version')"
-        npm publish --access public
+        npm publish --provenance --access public
         echo "Successfully published to NPM"
       env:
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

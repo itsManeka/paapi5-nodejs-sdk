@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Transitive Dependencies**: Updated transitive dependencies flagged by `npm audit`, including `form-data`, `js-yaml`, `brace-expansion`, `serialize-javascript` and `qs`
 	- `npm audit --audit-level=high` now reports no vulnerabilities; consumers resolve `form-data` 2.5.6 and `qs` 6.17.1 through `superagent`
 	- Three moderate advisories remain in development-only dependencies (`glob`/`minimatch` via `mocha`); the runtime tree (`npm audit --omit=dev`) is clean
+- **NPM Publish Provenance**: Releases are published with `npm publish --provenance`, attested by GitHub OIDC (`id-token: write` granted only to the publish job), and run in the protected `npm-publish` GitHub Environment
 
 ### 🔄 Changed
 - **CI Pipeline**: The GitHub Actions workflow now runs on pull requests and on pushes, using Node.js 20 and 22
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🛠️ Fixed
 - **Type Definitions**: fixed the `index.d.ts` errors that blocked strict type checking without `skipLibCheck`. The request constructors (`SearchItemsRequest`, `GetItemsRequest`, `GetBrowseNodesRequest`, `GetVariationsRequest`) now return typed instances instead of untyped values, so code that assigns fields outside the documented request shape may need adjusting
+- **Typecheck Coverage**: the `typecheck` script now validates the whole `index.d.ts` under strict mode, without `skipLibCheck`, so errors in the type definitions fail the check
 
 ### 🆕 Added
 - **TypeScript Check**: New `typecheck` script that compiles a TypeScript consumer against `index.d.ts`
