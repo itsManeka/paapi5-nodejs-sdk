@@ -4,213 +4,137 @@ on:
   push:
     branches: [ master, main ]
   pull_request:
-    types: [ closed ]
     branches: [ master, main ]
 
+permissions:
+  contents: read
+
 jobs:
-  publish:
-    # Only run when PR is merged (closed + merged = true) or direct push to master/main
-    if: github.event_name == 'push' || (github.event.pull_request.merged == true)
+  ci:
     runs-on: ubuntu-latest
-    
+
     strategy:
       matrix:
-        node-version: [16.x, 18.x, 20.x]
-    
+        node-version: [22.x, 24.x]
+
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
     - name: Setup Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
       with:
         node-version: ${{ matrix.node-version }}
-        registry-url: 'https://registry.npmjs.org'
         cache: 'npm'
 
     - name: Install dependencies
       run: npm ci
 
     - name: Run tests
-      run: |
-        # Basic package structure validation
-        node -e "
-          const pkg = require('./package.json');
-          const fs = require('fs');
-          
-          console.log('📦 Package validation starting...');
-          console.log('Package name:', pkg.name);
-          console.log('Package version:', pkg.version);
-          console.log('Package description:', pkg.description);
-          
-          // Check if main entry point exists
-          if (!fs.existsSync(pkg.main)) {
-            throw new Error('Main entry point does not exist: ' + pkg.main);
-          }
-          console.log('✅ Main entry point exists:', pkg.main);
-          
-          // Validate package structure
-          const requiredFiles = ['README.md', 'LICENSE.txt', 'src/index.js'];
-          for (const file of requiredFiles) {
-            if (!fs.existsSync(file)) {
-              throw new Error('Required file missing: ' + file);
-            }
-          }
-          console.log('✅ Required files present');
-          
-          // Test basic SDK loading
-          try {
-            const sdk = require('./src/index.js');
-            console.log('✅ SDK loads successfully');
-            
-            // Check if OffersV2 models exist
-            if (sdk.OffersV2 && sdk.Money && sdk.DealDetails) {
-              console.log('✅ OffersV2 models available');
-            } else {
-              console.log('❌ Missing OffersV2 models');
-            }
-          } catch (error) {
-            throw new Error('SDK failed to load: ' + error.message);
-          }
-          
-          console.log('🎉 All validation checks passed!');
-        "
+      run: npm test
 
-    - name: Test TypeScript definitions
-      run: |
-        # Install TypeScript for testing
-        npm install -g typescript
-        
-        # Test TypeScript definitions
-        node -e "
-          const fs = require('fs');
-          const path = require('path');
-          
-          console.log('🔍 Testing TypeScript definitions...');
-          
-          if (!fs.existsSync('index.d.ts')) {
-            throw new Error('TypeScript definitions file missing: index.d.ts');
-          }
-          
-          // Create a simple test TypeScript file
-          const testTs = \`
-            import * as PAAPI from './index';
-            
-            // Test basic types
-            const request: PAAPI.SearchItemsRequest = {
-              PartnerTag: 'test',
-              PartnerType: 'Associates',
-              Keywords: 'test',
-              SearchIndex: 'All'
-            };
-            
-            // Test OffersV2 types
-            const offersV2: PAAPI.OffersV2 = {
-              Listings: []
-            };
-            
-            console.log('TypeScript types test passed');
-          \`;
-          
-          fs.writeFileSync('test-types.ts', testTs);
-          console.log('✅ TypeScript definitions validated');
-        "
+    - name: Run script tests
+      run: npm run test:scripts
+
+    - name: Audit dependencies
+      run: npm audit --audit-level=high
+
+  publish:
+    # Somente push direto em master/main publica; pull_request nunca publica
+    needs: ci
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        fetch-depth: 0
+
+    - name: Setup Node.js 22.x
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      with:
+        node-version: '22.x'
+        registry-url: 'https://registry.npmjs.org'
+
+    - name: Install npm for Trusted Publishing
+      # Versao exata (Trusted Publishing exige npm >= 11.5.1); atualizar a mao, conferindo o changelog do npm
+      run: npm install -g npm@11.21.3
+
+    - name: Install dependencies
+      # Sem scripts de ciclo de vida das dependencias num job com id-token: write
+      run: npm ci --ignore-scripts
 
     - name: Version check and tagging
       run: |
         # Get current version from package.json
         CURRENT_VERSION=$(node -p "require('./package.json').version")
         echo "Current version: $CURRENT_VERSION"
-        
+
         # Check if version tag already exists
         if git rev-parse "v$CURRENT_VERSION" >/dev/null 2>&1; then
-          echo "❌ Version v$CURRENT_VERSION already exists!"
+          echo "Version v$CURRENT_VERSION already exists!"
           echo "Please update the version in package.json before publishing"
           exit 1
         fi
-        
-        echo "✅ Version v$CURRENT_VERSION is new and ready for publishing"
+
+        echo "Version v$CURRENT_VERSION is new and ready for publishing"
         echo "PACKAGE_VERSION=$CURRENT_VERSION" >> $GITHUB_ENV
 
-    - name: Build package
-      run: |
-        echo "📦 Preparing package for publication..."
-        
-        # Ensure all sample files have proper headers
-        echo "✅ Sample files verified"
-        
-        # Clean up any development files that shouldn't be published
-        rm -f test-types.ts
-        
-        echo "🎯 Package ready for publication"
-
-    # Only run publish step for Node.js 18.x to avoid multiple publishes
     - name: Publish to NPM
-      if: matrix.node-version == '18.x'
       run: |
-        echo "🚀 Publishing to NPM..."
-        echo "Package: $(node -p 'require(\"./package.json\").name')"
-        echo "Version: $(node -p 'require(\"./package.json\").version')"
-        
-        # Publish to NPM
-        npm publish --access public
-        
-        echo "✅ Successfully published to NPM!"
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        echo "Publishing to NPM..."
+        echo "Package: $(node -p 'require("./package.json").name')"
+        echo "Version: $(node -p 'require("./package.json").version')"
+        npm publish --provenance --access public
+        echo "Successfully published to NPM"
 
     - name: Create Git tag
-      if: matrix.node-version == '18.x'
       run: |
-        # Create and push git tag
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
-        
+
         git tag -a "v$PACKAGE_VERSION" -m "Release version $PACKAGE_VERSION"
         git push origin "v$PACKAGE_VERSION"
-        
-        echo "✅ Created git tag v$PACKAGE_VERSION"
+
+        echo "Created git tag v$PACKAGE_VERSION"
 
     - name: Create GitHub Release
-      if: matrix.node-version == '18.x'
-      uses: actions/create-release@v1
+      run: |
+        printf '## Release v%s\n\n%s' "$PACKAGE_VERSION" "$RELEASE_NOTES" > release-notes.md
+        gh release create "v$PACKAGE_VERSION" --verify-tag --title "Release v$PACKAGE_VERSION" --notes-file release-notes.md
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: v${{ env.PACKAGE_VERSION }}
-        release_name: Release v${{ env.PACKAGE_VERSION }}
-        body: |
-          ## 🚀 Release v${{ env.PACKAGE_VERSION }}
-          
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        RELEASE_NOTES: |
           ### Installation
           ```bash
           npm install @itsmaneka/paapi5-nodejs-sdk
           ```
-          
+
           ### Usage
           See the [README.md](https://github.com/${{ github.repository }}/blob/master/README.md) for detailed usage instructions and examples.
-          
+
           ### Links
-          - 📦 [NPM Package](https://www.npmjs.com/package/@itsmaneka/paapi5-nodejs-sdk)
-          - 📚 [Documentation](https://github.com/${{ github.repository }})
-          - 🐛 [Report Issues](https://github.com/${{ github.repository }}/issues)
-        draft: false
-        prerelease: false
+          - [NPM Package](https://www.npmjs.com/package/@itsmaneka/paapi5-nodejs-sdk)
+          - [Documentation](https://github.com/${{ github.repository }})
+          - [Report Issues](https://github.com/${{ github.repository }}/issues)
 
   notify:
     needs: publish
     runs-on: ubuntu-latest
-    if: always()
-    
+    if: always() && github.event_name == 'push'
+
     steps:
     - name: Notify completion
       run: |
         if [ "${{ needs.publish.result }}" == "success" ]; then
-          echo "🎉 Package successfully published to NPM!"
+          echo "Package successfully published to NPM"
           echo "Version: $(date '+%Y-%m-%d %H:%M:%S')"
         else
-          echo "❌ Package publication failed"
+          echo "Package publication failed"
           echo "Check the logs above for details"
         fi

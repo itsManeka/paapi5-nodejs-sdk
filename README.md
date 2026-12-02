@@ -248,10 +248,17 @@ searchItemsRequest['PartnerTag'] = process.env.PA_API_PARTNER_TAG;
 
 This project uses GitHub Actions for automated testing and publishing:
 
-- **Continuous Integration**: All pushes and pull requests are automatically tested across Node.js versions 16.x, 18.x, and 20.x
-- **Automated Publishing**: When PRs are merged to `master`, the package is automatically published to NPM
-- **Security Scanning**: Automated security audits and credential scanning
-- **TypeScript Validation**: Automated testing of TypeScript definitions
+- **Continuous Integration**: Pull requests and pushes to `master`/`main` run `npm test` and `npm audit --audit-level=high` on Node.js 22.x and 24.x
+- **Automated Publishing**: Pushes to `master`/`main` (including merged PRs) publish to NPM on Node.js 22.x, only after CI passes; pull requests never publish
+- **Security Scanning**: `npm audit --audit-level=high` must report no vulnerabilities
+- **TypeScript Validation**: `npm run typecheck` compiles a TypeScript consumer against `index.d.ts`
+
+### Local Checks
+
+```bash
+npm test            # SDK load check, public API surface test (mocha) and typecheck
+npm run typecheck   # TypeScript consumer compiled against index.d.ts
+```
 
 ### Publishing Process
 
@@ -259,22 +266,27 @@ This project uses GitHub Actions for automated testing and publishing:
 2. **Testing**: CI automatically runs comprehensive tests
 3. **Version Bump**: Update version in `package.json` using:
    ```bash
-   npm version patch   # Bug fixes
-   npm version minor   # New features  
-   npm version major   # Breaking changes
+   npm version patch --no-git-tag-version   # Bug fixes
+   npm version minor --no-git-tag-version   # New features
+   npm version major --no-git-tag-version   # Breaking changes
    ```
+   Do not push a `v<version>` tag yourself: the publish job fails if the tag already exists, and it creates the tag after publishing.
 4. **Automatic Release**: On merge to `master`, the package is automatically:
-   - Tested across multiple Node.js versions
+   - Tested on Node.js 22.x and 24.x
    - Published to NPM
    - Tagged in Git
    - Released on GitHub
 
 ### For Maintainers
 
-To set up automated publishing, configure these GitHub repository secrets:
-- `NPM_TOKEN`: Your NPM automation token
+Publishing uses npm Trusted Publishing (OIDC), so no npm token is stored in GitHub. To set it up, add a Trusted Publisher to the package on npmjs.com (Settings -> Trusted Publisher -> GitHub Actions) with:
+- Owner: `itsManeka`
+- Repository: `paapi5-nodejs-sdk`
+- Workflow: `npm-publish.yml`
+- Environment: `npm-publish`
+- Allowed actions: enable direct `npm publish` (new configurations only allow `npm stage publish` by default, and the workflow publishes directly)
 
-See [`.github/README.md`](.github/README.md) for detailed workflow documentation.
+The workflow lives in [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml).
 
 ## License
 

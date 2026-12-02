@@ -30,7 +30,7 @@ declare module '@itsmaneka/paapi5-nodejs-sdk' {
 		basePath?: string;
 	}
 
-	export declare class ApiClient {
+	export class ApiClient {
 		constructor(config?: ApiClientConfig);
 
 		accessKey?: string;
@@ -348,7 +348,6 @@ declare module '@itsmaneka/paapi5-nodejs-sdk' {
 		PartnerTag?: string;
 		PartnerType?: 'Associates';
 		Resources?: SearchItemsResource[];
-		SearchIndex?: string;
 		SortBy?: string;
 		Title?: string;
 	}
@@ -418,7 +417,7 @@ declare module '@itsmaneka/paapi5-nodejs-sdk' {
 
 	// ===== API PRINCIPAL =====
 
-	export declare class DefaultApi {
+	export class DefaultApi {
 		constructor(apiClient?: ApiClient);
 
 		/**
@@ -468,17 +467,8 @@ declare module '@itsmaneka/paapi5-nodejs-sdk' {
 
 	// ===== EXPORTS =====
 
-	export const GetItemsRequest: typeof GetItemsRequestClass;
-	export const SearchItemsRequest: typeof SearchItemsRequestClass;
-	export const GetBrowseNodesRequest: typeof GetBrowseNodesRequestClass;
-	export const GetVariationsRequest: typeof GetVariationsRequestClass;
-
-	export const ApiClient: {
-		new(config?: ApiClientConfig): ApiClient;
-		instance: ApiClient;
-	};
-
-	export const DefaultApi: {
-		new(apiClient?: ApiClient): DefaultApi;
-	};
+	export const GetItemsRequest: { new(): GetItemsRequestClass };
+	export const SearchItemsRequest: { new(): SearchItemsRequestClass };
+	export const GetBrowseNodesRequest: { new(): GetBrowseNodesRequestClass };
+	export const GetVariationsRequest: { new(): GetVariationsRequestClass };
 }

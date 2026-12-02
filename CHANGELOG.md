@@ -7,8 +7,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-<!--LATEST=1.2.7-->
+<!--LATEST=1.2.8-->
 <!--ENTRYINSERT-->
+
+## [1.2.8] - 2026-11-30
+### 🔒 Security
+- **Transitive Dependencies**: Updated transitive dependencies flagged by `npm audit`, including `form-data`, `js-yaml`, `brace-expansion`, `serialize-javascript` and `qs`
+	- `npm audit --audit-level=high` now reports no vulnerabilities; consumers resolve `form-data` 2.5.6 and `qs` 6.17.1 through `superagent`
+	- Three moderate advisories remain in development-only dependencies (`glob`/`minimatch` via `mocha`); the runtime tree (`npm audit --omit=dev`) is clean
+- **NPM Publish Provenance**: Releases are published with `npm publish --provenance`, attested by GitHub OIDC (`id-token: write` granted only to the publish job), and run in the protected `npm-publish` GitHub Environment
+- **npm Trusted Publishing**: The publish job authenticates to npm through OIDC (Trusted Publishing) instead of a long-lived `NPM_TOKEN`, with a pinned npm CLI version and dependency install scripts disabled
+- **Pinned Actions**: Every GitHub Action in the workflows is pinned to a full commit SHA, enforced by a test
+
+### 🔄 Changed
+- **CI Pipeline**: The GitHub Actions workflow now runs on pull requests and on pushes, using Node.js 22 and 24
+- **NPM Publishing**: Publishing to npm runs only on pushes to `master`/`main`, after the CI passes, using Node.js 22
+- **Single Publish Run**: Merging a pull request no longer triggers the publish job twice
+- **Workflow Permissions**: The workflow token is read-only by default; only the publish job can push the release tag
+
+### 🛠️ Fixed
+- **Type Definitions**: fixed the `index.d.ts` errors that blocked strict type checking without `skipLibCheck`. The request constructors (`SearchItemsRequest`, `GetItemsRequest`, `GetBrowseNodesRequest`, `GetVariationsRequest`) now return typed instances instead of untyped values, so code that assigns fields outside the documented request shape may need adjusting
+- **Typecheck Coverage**: the `typecheck` script now validates the whole `index.d.ts` under strict mode, without `skipLibCheck`, so errors in the type definitions fail the check
+
+### 🆕 Added
+- **TypeScript Check**: New `typecheck` script that compiles a TypeScript consumer against `index.d.ts`
+- **Public API Tests**: New mocha test covering the public API surface; `npm test` now runs it together with the `typecheck` script
+
+### 📋 Notes
+- The public API is unchanged. No changes to the `engines` field.
 
 ## [1.2.7] - 2024-06-21
 ### 🛠️ Fixed
