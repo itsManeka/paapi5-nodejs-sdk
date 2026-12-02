@@ -88,11 +88,14 @@ test('C2513 publish job and whole file carry neither NPM_TOKEN nor NODE_AUTH_TOK
   assert.doesNotMatch(text, /NODE_AUTH_TOKEN/);
 });
 
-test('C2514 npm ^11.5.1 is installed globally in publish before npm publish', () => {
+test('C2514 npm >= 11.5.1 pinned to an exact version is installed globally in publish before npm publish', () => {
   const lines = parseJobs(readWorkflow()).publish.split('\n');
-  const install = lines.findIndex((l) => /npm install -g npm@\^11\.5\.1\b/.test(l));
+  const install = lines.findIndex((l) => /npm install -g npm@\d+\.\d+\.\d+(\s|$)/.test(l));
   const publish = lines.findIndex((l) => /npm publish\b/.test(l));
-  assert.ok(install >= 0, 'passo `npm install -g npm@^11.5.1` ausente no job publish');
+  assert.ok(install >= 0, 'passo `npm install -g npm@<x.y.z>` (versao exata, sem ^/~/tag) ausente no job publish');
+  const [major, minor, patch] = lines[install].match(/npm@(\d+)\.(\d+)\.(\d+)/).slice(1).map(Number);
+  const atLeast = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+  assert.ok(atLeast, `npm ${major}.${minor}.${patch} abaixo do minimo 11.5.1 do Trusted Publishing`);
   assert.ok(publish >= 0, 'passo `npm publish` ausente no job publish');
   assert.ok(install < publish, 'npm install -g deve vir antes do npm publish');
 });

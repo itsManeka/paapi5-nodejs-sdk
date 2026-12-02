@@ -16,9 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 	- `npm audit --audit-level=high` now reports no vulnerabilities; consumers resolve `form-data` 2.5.6 and `qs` 6.17.1 through `superagent`
 	- Three moderate advisories remain in development-only dependencies (`glob`/`minimatch` via `mocha`); the runtime tree (`npm audit --omit=dev`) is clean
 - **NPM Publish Provenance**: Releases are published with `npm publish --provenance`, attested by GitHub OIDC (`id-token: write` granted only to the publish job), and run in the protected `npm-publish` GitHub Environment
+- **npm Trusted Publishing**: The publish job authenticates to npm through OIDC (Trusted Publishing) instead of a long-lived `NPM_TOKEN`, with a pinned npm CLI version and dependency install scripts disabled
+- **Pinned Actions**: Every GitHub Action in the workflows is pinned to a full commit SHA, enforced by a test
 
 ### 🔄 Changed
-- **CI Pipeline**: The GitHub Actions workflow now runs on pull requests and on pushes, using Node.js 20 and 22
+- **CI Pipeline**: The GitHub Actions workflow now runs on pull requests and on pushes, using Node.js 22 and 24
 - **NPM Publishing**: Publishing to npm runs only on pushes to `master`/`main`, after the CI passes, using Node.js 22
 - **Single Publish Run**: Merging a pull request no longer triggers the publish job twice
 - **Workflow Permissions**: The workflow token is read-only by default; only the publish job can push the release tag

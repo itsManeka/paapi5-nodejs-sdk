@@ -62,10 +62,12 @@ jobs:
         registry-url: 'https://registry.npmjs.org'
 
     - name: Install npm for Trusted Publishing
-      run: npm install -g npm@^11.5.1
+      # Versao exata (Trusted Publishing exige npm >= 11.5.1); atualizar a mao, conferindo o changelog do npm
+      run: npm install -g npm@11.21.3
 
     - name: Install dependencies
-      run: npm ci
+      # Sem scripts de ciclo de vida das dependencias num job com id-token: write
+      run: npm ci --ignore-scripts
 
     - name: Version check and tagging
       run: |
@@ -103,12 +105,11 @@ jobs:
 
     - name: Create GitHub Release
       run: |
-        gh release create "v$PACKAGE_VERSION" --verify-tag --title "Release v$PACKAGE_VERSION" --notes "$RELEASE_NOTES"
+        printf '## Release v%s\n\n%s' "$PACKAGE_VERSION" "$RELEASE_NOTES" > release-notes.md
+        gh release create "v$PACKAGE_VERSION" --verify-tag --title "Release v$PACKAGE_VERSION" --notes-file release-notes.md
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         RELEASE_NOTES: |
-          ## Release v${{ env.PACKAGE_VERSION }}
-
           ### Installation
           ```bash
           npm install @itsmaneka/paapi5-nodejs-sdk
