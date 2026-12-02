@@ -284,6 +284,7 @@ Publishing uses npm Trusted Publishing (OIDC), so no npm token is stored in GitH
 - Repository: `paapi5-nodejs-sdk`
 - Workflow: `npm-publish.yml`
 - Environment: `npm-publish`
+- Allowed actions: enable direct `npm publish` (new configurations only allow `npm stage publish` by default, and the workflow publishes directly)
 
 The workflow lives in [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml).
 
