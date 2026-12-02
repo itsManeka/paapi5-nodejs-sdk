@@ -248,7 +248,7 @@ searchItemsRequest['PartnerTag'] = process.env.PA_API_PARTNER_TAG;
 
 This project uses GitHub Actions for automated testing and publishing:
 
-- **Continuous Integration**: Pull requests and pushes to `master`/`main` run `npm test` and `npm audit --audit-level=high` on Node.js 20.x and 22.x
+- **Continuous Integration**: Pull requests and pushes to `master`/`main` run `npm test` and `npm audit --audit-level=high` on Node.js 22.x and 24.x
 - **Automated Publishing**: Pushes to `master`/`main` (including merged PRs) publish to NPM on Node.js 22.x, only after CI passes; pull requests never publish
 - **Security Scanning**: `npm audit --audit-level=high` must report no vulnerabilities
 - **TypeScript Validation**: `npm run typecheck` compiles a TypeScript consumer against `index.d.ts`
@@ -272,15 +272,18 @@ npm run typecheck   # TypeScript consumer compiled against index.d.ts
    ```
    Do not push a `v<version>` tag yourself: the publish job fails if the tag already exists, and it creates the tag after publishing.
 4. **Automatic Release**: On merge to `master`, the package is automatically:
-   - Tested on Node.js 20.x and 22.x
+   - Tested on Node.js 22.x and 24.x
    - Published to NPM
    - Tagged in Git
    - Released on GitHub
 
 ### For Maintainers
 
-To set up automated publishing, configure these GitHub repository secrets:
-- `NPM_TOKEN`: Your NPM automation token
+Publishing uses npm Trusted Publishing (OIDC), so no npm token is stored in GitHub. To set it up, add a Trusted Publisher to the package on npmjs.com (Settings -> Trusted Publisher -> GitHub Actions) with:
+- Owner: `itsManeka`
+- Repository: `paapi5-nodejs-sdk`
+- Workflow: `npm-publish.yml`
+- Environment: `npm-publish`
 
 The workflow lives in [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml).
 

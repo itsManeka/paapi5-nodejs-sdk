@@ -79,6 +79,33 @@ test('publish job keeps if and needs', () => {
   assert.ok(lines.includes('    needs: ci'), 'needs: ci alterado ou ausente');
 });
 
+test('C2513 publish job and whole file carry neither NPM_TOKEN nor NODE_AUTH_TOKEN', () => {
+  const text = readWorkflow();
+  const jobs = parseJobs(text);
+  assert.doesNotMatch(jobs.publish, /NPM_TOKEN/);
+  assert.doesNotMatch(jobs.publish, /NODE_AUTH_TOKEN/);
+  assert.doesNotMatch(text, /NPM_TOKEN/);
+  assert.doesNotMatch(text, /NODE_AUTH_TOKEN/);
+});
+
+test('C2514 npm ^11.5.1 is installed globally in publish before npm publish', () => {
+  const lines = parseJobs(readWorkflow()).publish.split('\n');
+  const install = lines.findIndex((l) => /npm install -g npm@\^11\.5\.1\b/.test(l));
+  const publish = lines.findIndex((l) => /npm publish\b/.test(l));
+  assert.ok(install >= 0, 'passo `npm install -g npm@^11.5.1` ausente no job publish');
+  assert.ok(publish >= 0, 'passo `npm publish` ausente no job publish');
+  assert.ok(install < publish, 'npm install -g deve vir antes do npm publish');
+});
+
+test('C2515 ci matrix has 22.x and 24.x and not 20.x', () => {
+  const ci = parseJobs(readWorkflow()).ci;
+  const matrix = ci.split('\n').find((l) => /^\s+node-version:\s*\[/.test(l));
+  assert.ok(matrix, 'matriz node-version ausente no job ci');
+  assert.match(matrix, /22\.x/);
+  assert.match(matrix, /24\.x/);
+  assert.doesNotMatch(matrix, /20\.x/);
+});
+
 test('environment npm-publish', () => {
   const lines = parseJobs(readWorkflow()).publish.split('\n');
   assert.ok(lines.includes('    environment: npm-publish'), 'environment: npm-publish ausente no job publish');

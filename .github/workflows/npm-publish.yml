@@ -15,7 +15,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [20.x, 22.x]
+        node-version: [22.x, 24.x]
 
     steps:
     - name: Checkout code
@@ -60,7 +60,9 @@ jobs:
       with:
         node-version: '22.x'
         registry-url: 'https://registry.npmjs.org'
-        cache: 'npm'
+
+    - name: Install npm for Trusted Publishing
+      run: npm install -g npm@^11.5.1
 
     - name: Install dependencies
       run: npm ci
@@ -88,8 +90,6 @@ jobs:
         echo "Version: $(node -p 'require("./package.json").version')"
         npm publish --provenance --access public
         echo "Successfully published to NPM"
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
     - name: Create Git tag
       run: |
