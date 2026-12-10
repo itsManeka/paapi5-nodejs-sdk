@@ -32,7 +32,6 @@ index.d.ts       Types TypeScript (mantido manualmente)
 - `searchItems` — buscar produtos por keywords
 - `getVariations` — variacoes de um produto
 - `getBrowseNodes` — categorias
-- `getOffers` (OffersV2) — ofertas detalhadas
 
 ## Convencoes
 
