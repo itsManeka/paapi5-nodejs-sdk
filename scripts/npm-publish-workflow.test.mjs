@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const WORKFLOW = join(here, '..', '.github', 'workflows', 'npm-publish.yml');
+const CI_WORKFLOW = join(here, '..', '.github', 'workflows', 'ci.yml');
 
 /** Texto do workflow antes da secao `jobs:` (permissoes de nivel de workflow). */
 function topLevel(text) {
@@ -68,15 +69,35 @@ test('id-token write only in publish job', () => {
   }
 });
 
-test('publish job keeps if and needs', () => {
+test('C3212 publish job keeps if (push on master only) and needs ci', () => {
   const lines = parseJobs(readWorkflow()).publish.split('\n');
   assert.ok(
-    lines.includes(
-      "    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')",
-    ),
-    'if: de push em master/main alterado ou ausente',
+    lines.includes("    if: github.event_name == 'push' && github.ref == 'refs/heads/master'"),
+    'if: de push em master alterado ou ausente',
   );
   assert.ok(lines.includes('    needs: ci'), 'needs: ci alterado ou ausente');
+});
+
+test('C3212 trigger is push on master only, without main and without pull_request', () => {
+  const top = topLevel(readWorkflow());
+  assert.match(top, /^ {2}push:\n {4}branches: \[ master \]$/m);
+  assert.doesNotMatch(top, /\bmain\b/);
+  assert.doesNotMatch(top, /pull_request/);
+});
+
+test('C3212 ci job calls the reusable ci.yml and the publish file has no matrix nor audit', () => {
+  const text = readWorkflow();
+  const jobs = parseJobs(text);
+  assert.ok(jobs.ci.split('\n').includes('    uses: ./.github/workflows/ci.yml'), 'job ci deve chamar ./.github/workflows/ci.yml');
+  assert.doesNotMatch(text, /matrix/);
+  assert.doesNotMatch(text, /npm audit/);
+  assert.deepEqual(Object.keys(jobs), ['ci', 'publish']);
+});
+
+test('publish workflow has concurrency and publish job has timeout-minutes', () => {
+  const text = readWorkflow();
+  assert.match(topLevel(text), /^concurrency:$/m);
+  assert.match(parseJobs(text).publish, /^ {4}timeout-minutes: \d+$/m);
 });
 
 test('C2513 publish job and whole file carry neither NPM_TOKEN nor NODE_AUTH_TOKEN', () => {
@@ -100,10 +121,10 @@ test('C2514 npm >= 11.5.1 pinned to an exact version is installed globally in pu
   assert.ok(install < publish, 'npm install -g deve vir antes do npm publish');
 });
 
-test('C2515 ci matrix has 22.x and 24.x and not 20.x', () => {
-  const ci = parseJobs(readWorkflow()).ci;
+test('C2515 C3212 ci.yml test matrix has 22.x and 24.x and not 20.x', () => {
+  const ci = parseJobs(readFileSync(CI_WORKFLOW, 'utf8')).test;
   const matrix = ci.split('\n').find((l) => /^\s+node-version:\s*\[/.test(l));
-  assert.ok(matrix, 'matriz node-version ausente no job ci');
+  assert.ok(matrix, 'matriz node-version ausente no job test do ci.yml');
   assert.match(matrix, /22\.x/);
   assert.match(matrix, /24\.x/);
   assert.doesNotMatch(matrix, /20\.x/);

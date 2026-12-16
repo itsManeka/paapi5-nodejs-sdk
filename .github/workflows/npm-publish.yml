@@ -2,48 +2,27 @@ name: Publish to NPM
 
 on:
   push:
-    branches: [ master, main ]
-  pull_request:
-    branches: [ master, main ]
+    branches: [ master ]
 
 permissions:
   contents: read
 
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   ci:
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [22.x, 24.x]
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-    - name: Setup Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Run tests
-      run: npm test
-
-    - name: Run script tests
-      run: npm run test:scripts
-
-    - name: Audit dependencies
-      run: npm audit --audit-level=high
+    # CI reutilizavel (ci.yml); pull_request roda so o ci.yml e nunca chega aqui
+    uses: ./.github/workflows/ci.yml
 
   publish:
-    # Somente push direto em master/main publica; pull_request nunca publica
+    # Divergencia de R12: o publish sai de push em master (OIDC/Trusted Publisher), sem PR de release; aposentada no E8
+    # R13: checkout com persist-credentials padrao porque o passo `git push origin <tag>` precisa do token
     needs: ci
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: npm-publish
     permissions:
       contents: write
@@ -55,10 +34,10 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Setup Node.js 22.x
+    - name: Setup Node.js
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
       with:
-        node-version: '22.x'
+        node-version-file: '.nvmrc'
         registry-url: 'https://registry.npmjs.org'
 
     - name: Install npm for Trusted Publishing
@@ -122,19 +101,3 @@ jobs:
           - [NPM Package](https://www.npmjs.com/package/@itsmaneka/paapi5-nodejs-sdk)
           - [Documentation](https://github.com/${{ github.repository }})
           - [Report Issues](https://github.com/${{ github.repository }}/issues)
-
-  notify:
-    needs: publish
-    runs-on: ubuntu-latest
-    if: always() && github.event_name == 'push'
-
-    steps:
-    - name: Notify completion
-      run: |
-        if [ "${{ needs.publish.result }}" == "success" ]; then
-          echo "Package successfully published to NPM"
-          echo "Version: $(date '+%Y-%m-%d %H:%M:%S')"
-        else
-          echo "Package publication failed"
-          echo "Check the logs above for details"
-        fi

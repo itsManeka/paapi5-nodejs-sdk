@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
 const WORKFLOWS_DIR = join(ROOT, '.github', 'workflows');
-const EXPECTED_WORKFLOWS = ['actions-updates.yml', 'npm-publish.yml'];
+const EXPECTED_WORKFLOWS = ['actions-updates.yml', 'ci.yml', 'npm-publish.yml'];
 
 const SHA_CHECKOUT = '3d3c42e5aac5ba805825da76410c181273ba90b1';
 
