@@ -67,6 +67,12 @@ test('C3212 ci.yml test job runs typecheck, tests and script tests on 22.x and 2
   }
 });
 
+test('ci.yml weekly schedule runs only the audit job', () => {
+  const jobs = parseJobs(readCi());
+  assert.match(jobs.test, /^ {4}if: github\.event_name != 'schedule'$/m, 'job test roda no cron');
+  assert.doesNotMatch(jobs.audit, /^ {4}if:/m, 'audit precisa rodar no cron');
+});
+
 test('C3213 .nvmrc exists with 22', () => {
   const path = join(ROOT, '.nvmrc');
   assert.ok(existsSync(path), '.nvmrc ausente');

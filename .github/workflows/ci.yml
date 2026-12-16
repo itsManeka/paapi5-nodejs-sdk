@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   test:
+    # O cron semanal so roda o audit
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
