@@ -7,8 +7,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-<!--LATEST=1.2.8-->
+<!--LATEST=1.2.9-->
 <!--ENTRYINSERT-->
+
+## [1.2.9] - 2026-12-20
+### Changed
+- **CI**: Repository maintenance only; the published code is the same as 1.2.8. The publish workflow now runs the full CI before publishing
 
 ## [1.2.8] - 2026-11-30
 ### 🔒 Security
